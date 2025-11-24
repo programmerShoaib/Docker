@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script><title>Task Manager</title></head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto">
+    <header class="mb-6"><h1 class="text-3xl font-bold">Task Manager</h1><p class="text-gray-600">Create, update and track tasks — clean and presentable UI for demos.</p></header>
+    <section class="mb-6 bg-white p-6 rounded-xl shadow">
+      <div class="flex gap-2"><input id="title" class="flex-1 p-2 border rounded" placeholder="New task title"><button id="add" class="bg-indigo-600 text-white px-4 py-2 rounded">Add Task</button></div>
+    </section>
+    <section id="list" class="grid gap-4"></section>
+  </div>
+<script>
+const API = 'http://localhost:5101/api/tasks';
+async function load(){ const r=await fetch(API); const tasks=await r.json(); const list=document.getElementById('list'); list.innerHTML=''; tasks.forEach(t=>{ const el=document.createElement('div'); el.className='bg-white p-4 rounded shadow flex justify-between items-center'; el.innerHTML=`<div><div class="font-semibold">${t.title}</div><div class="text-sm text-gray-500">${new Date(t.createdAt).toLocaleString()}</div></div><div class="flex gap-2"><select data-id="${t.id}" class="status border p-1 rounded"><option ${t.status==='todo'?'selected':''} value="todo">To-do</option><option ${t.status==='doing'?'selected':''} value="doing">Doing</option><option ${t.status==='done'?'selected':''} value="done">Done</option></select><button data-id="${t.id}" class="del bg-red-500 text-white px-3 py-1 rounded">Delete</button></div>`; list.appendChild(el); }); bind(); }
+function bind(){ document.querySelectorAll('.del').forEach(b=> b.onclick=async ()=>{ await fetch(API + '/' + b.dataset.id, {method:'DELETE'}); load(); }); document.querySelectorAll('.status').forEach(s=> s.onchange=async ()=>{ await fetch(API + '/' + s.dataset.id, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status: s.value})}); load(); }); }
+document.getElementById('add').onclick = async ()=>{ const v=document.getElementById('title').value; if(!v) return alert('Enter title'); await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({title:v})}); document.getElementById('title').value=''; load(); }
+load();
+</script></body></html>

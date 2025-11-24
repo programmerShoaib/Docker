@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://cdn.tailwindcss.com"></script><title>Mini Blog</title></head>
+<body class="bg-gray-50 min-h-screen p-6"><div class="max-w-3xl mx-auto">
+<h1 class="text-3xl font-bold mb-4">Mini Blog</h1>
+<div class="bg-white p-4 rounded shadow mb-4"><input id="title" class="border p-2 rounded w-full mb-2" placeholder="Title"><textarea id="content" class="border p-2 rounded w-full mb-2" rows="6" placeholder="Write markdown..."></textarea><button id="post" class="bg-indigo-600 text-white px-4 py-2 rounded">Post</button></div>
+<div id="posts"></div>
+</div>
+<script>
+const API='http://localhost:5501/api';
+async function load(){ const r=await fetch(API+'/posts'); const posts=await r.json(); const el=document.getElementById('posts'); el.innerHTML=''; posts.forEach(p=>{ const d=document.createElement('div'); d.className='bg-white p-4 rounded shadow mb-3'; d.innerHTML=`<h2 class="font-semibold">${p.title}</h2><div class="text-sm text-gray-500 mb-2">${new Date(Number(p.id)).toLocaleString()}</div><div><a href="#" data-id="${p.id}" class="view text-indigo-600">Read</a></div>`; el.appendChild(d); }); document.querySelectorAll('.view').forEach(a=> a.onclick=async (e)=>{ e.preventDefault(); const id=a.dataset.id; const r=await fetch(API+'/posts/'+id+'/html'); const html=await r.text(); const win=window.open('','_blank'); win.document.write('<html><head><title>Post</title><link href="https://cdn.tailwindcss.com" rel="stylesheet"></head><body class="p-6">'+html+'</body></html>'); }); }
+document.getElementById('post').onclick=async ()=>{ const title=document.getElementById('title').value; const content=document.getElementById('content').value; if(!title||!content) return alert('fill'); await fetch(API+'/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,content})}); document.getElementById('title').value=''; document.getElementById('content').value=''; load(); };
+load();
+</script></body></html>
